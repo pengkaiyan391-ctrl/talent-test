@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>你的天赋是什么？| 多元智能天赋测试</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #6366F1;
+            --gradient: linear-gradient(135deg, #6366F1 0%, #8B5CF6 100%);
+            --shadow: 0 20px 60px rgba(99, 102, 241, 0.15);
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Noto Sans SC', sans-serif; background: #F9FAFB; min-height: 100vh; }
+        
+        .page { display: none; min-height: 100vh; animation: fadeIn 0.5s ease; }
+        .page.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        
+        /* Start Page */
+        .start-page { background: var(--gradient); padding: 40px 20px; text-align: center; }
+        .badge { display: inline-block; background: rgba(255,255,255,0.2); color: white; padding: 8px 20px; border-radius: 20px; font-size: 13px; margin-bottom: 25px; }
+        .start-icon { width: 100px; height: 100px; background: white; border-radius: 28px; display: flex; align-items: center; justify-content: center; margin: 0 auto 30px; font-size: 45px; }
+        .start-title { font-size: 32px; font-weight: 700; color: white; margin-bottom: 15px; }
+        .start-subtitle { font-size: 15px; color: rgba(255,255,255,0.85); margin-bottom: 30px; line-height: 1.6; }
+        .start-stats { display: flex; justify-content: center; gap: 30px; margin-bottom: 35px; }
+        .stat-item { text-align: center; }
+        .stat-num { font-size: 28px; font-weight: 700; color: white; }
+        .stat-label { font-size: 13px; color: rgba(255,255,255,0.7); }
+        .start-btn { background: white; color: var(--primary); border: none; padding: 18px 55px; font-size: 17px; font-weight: 600; border-radius: 50px; cursor: pointer; box-shadow: var(--shadow); }
+        
+        /* Theory */
+        .theory-intro { background: white; margin: 30px 20px; padding: 25px; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.08); text-align: left; }
+        .theory-intro h3 { font-size: 16px; margin-bottom: 12px; }
+        .theory-intro p { font-size: 14px; color: #6B7280; line-height: 1.7; }
+        
+        /* Question Page */
+        .question-page { background: var(--gradient); padding: 30px 20px; }
+        .progress-bar { height: 6px; background: rgba(255,255,255,0.25); border-radius: 3px; margin-bottom: 20px; overflow: hidden; }
+        .progress-fill { height: 100%; background: white; transition: width 0.3s ease; width: 3%; }
+        .progress-text { color: rgba(255,255,255,0.9); font-size: 14px; margin-bottom: 15px; }
+        .dimension-badge { display: inline-block; background: rgba(255,255,255,0.2); color: white; padding: 6px 16px; border-radius: 15px; font-size: 12px; margin-bottom: 20px; }
+        .question-title { font-size: 22px; font-weight: 600; color: white; margin-bottom: 30px; line-height: 1.5; }
+        .options { display: flex; flex-direction: column; gap: 14px; }
+        .option { background: white; border: none; padding: 18px 22px; border-radius: 16px; font-size: 15px; color: #1F2937; text-align: left; cursor: pointer; box-shadow: 0 4px 15px rgba(0,0,0,0.08); display: flex; align-items: center; gap: 14px; transition: transform 0.2s; }
+        .option:hover { transform: translateX(6px); }
+        .option-letter { width: 32px; height: 32px; background: var(--gradient); color: white; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-weight: 600; flex-shrink: 0; }
+        
+        /* Result Page */
+        .result-page { background: #F3F4F6; padding: 40px 20px; }
+        .result-card { background: white; border-radius: 24px; padding: 35px 28px; box-shadow: var(--shadow); max-width: 500px; margin: 0 auto; }
+        .result-header { text-align: center; margin-bottom: 30px; padding-bottom: 25px; border-bottom: 1px solid #F3F4F6; }
+        .result-badge { display: inline-block; background: var(--gradient); color: white; padding: 8px 20px; border-radius: 20px; font-size: 13px; margin-bottom: 18px; }
+        .result-type { font-size: 28px; font-weight: 700; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 8px; }
+        .result-subtitle { font-size: 17px; font-weight: 600; color: #1F2937; }
+        .result-section { margin-bottom: 25px; }
+        .result-section h4 { font-size: 15px; font-weight: 600; margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+        .result-section p { font-size: 14px; color: #6B7280; line-height: 1.8; }
+        .result-tags { display: flex; flex-wrap: wrap; gap: 8px; }
+        .result-tag { background: #F3F4F6; color: #6B7280; padding: 8px 14px; border-radius: 20px; font-size: 13px; }
+        .chart-item { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+        .chart-label { font-size: 12px; color: #6B7280; min-width: 90px; }
+        .chart-bar-container { flex: 1; height: 8px; background: #F3F4F6; border-radius: 4px; overflow: hidden; }
+        .chart-bar { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+        .result-cta { display: block; width: 100%; background: var(--gradient); color: white; border: none; padding: 17px; border-radius: 14px; font-size: 15px; font-weight: 600; cursor: pointer; text-align: center; margin-top: 15px; }
+        
+        /* Loading */
+        .loading { text-align: center; padding: 40px; }
+        .loading-spinner { width: 40px; height: 40px; border: 3px solid #E5E7EB; border-top-color: #6366F1; border-radius: 50%; animation: spin 1s linear infinite; margin: 0 auto 20px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+    </style>
+</head>
+<body>
+    <!-- Start Page -->
+    <div class="page start-page active" id="startPage">
+        <div class="badge">基于多元智能理论</div>
+        <div class="start-icon">🧠</div>
+        <h1 class="start-title">你的天赋是什么？</h1>
+        <p class="start-subtitle">30道情境题，深度解析你的8大智能维度<br>解锁16种独特天赋类型</p>
+        <div class="start-stats">
+            <div class="stat-item"><div class="stat-num">30</div><div class="stat-label">道题目</div></div>
+            <div class="stat-item"><div class="stat-num">8</div><div class="stat-label">智能维度</div></div>
+            <div class="stat-item"><div class="stat-num">16</div><div class="stat-label">天赋类型</div></div>
+        </div>
+        <button class="start-btn" id="startBtn">开始测试</button>
+        <div class="theory-intro">
+            <h3>📚 理论基础</h3>
+            <p>本测试基于霍华德·加德纳(Howard Gardner)的<strong>多元智能理论</strong>，该理论提出人类至少拥有8种不同的智能维度。通过科学的情境题设计，帮你发现自己的核心天赋所在。</p>
+        </div>
+    </div>
+
+    <!-- Question Page -->
+    <div class="page question-page" id="questionPage">
+        <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+        <div class="progress-text" id="progressText">1/30</div>
+        <div class="dimension-badge" id="dimensionBadge">语言智能</div>
+        <h2 class="question-title" id="questionTitle"></h2>
+        <div class="options" id="options"></div>
+    </div>
+
+    <!-- Loading -->
+    <div class="page" id="loadingPage">
+        <div class="loading" style="background:var(--gradient);min-height:100vh;display:flex;align-items:center;justify-content:center;flex-direction:column;">
+            <div class="loading-spinner"></div>
+            <p style="color:white;font-size:18px;">分析中...</p>
+            <p style="color:rgba(255,255,255,0.7);font-size:14px;margin-top:10px;">正在解析你的智能天赋组合</p>
+        </div>
+    </div>
+
+    <!-- Result Page -->
+    <div class="page result-page" id="resultPage">
+        <div class="result-card">
+            <div class="result-header">
+                <div class="result-badge">你的天赋类型</div>
+                <h2 class="result-type" id="resultType"></h2>
+                <p class="result-subtitle" id="resultName"></p>
+            </div>
+            <div class="result-section">
+                <h4>📊 智能雷达图</h4>
+                <div id="intelligenceChart"></div>
+            </div>
+            <div class="result-section">
+                <h4>💡 深度解读</h4>
+                <p id="resultDesc"></p>
+            </div>
+            <div class="result-section">
+                <h4>🎯 核心特质</h4>
+                <div class="result-tags" id="resultTags"></div>
+            </div>
+            <div class="result-section">
+                <h4>💼 适合职业</h4>
+                <p id="resultCareer"></p>
+            </div>
+            <div class="result-section">
+                <h4>🌱 成长建议</h4>
+                <p id="resultGrowth"></p>
+            </div>
+            <button class="result-cta" id="shareBtn">分享结果</button>
+            <button class="result-cta" id="retestBtn" style="background:#F3F4F6;color:#6B7280;margin-top:10px;">重新测试</button>
+        </div>
+    </div>
+
+    <script>
+    // API地址 - 部署后自动配置
+    const API_BASE = '';
+    
+    // 智能维度定义
+    const INTELLIGENCE = {
+        linguistic: { name: '语言智能', icon: '📝', color: '#6366F1' },
+        logical: { name: '逻辑数学智能', icon: '🔢', color: '#8B5CF6' },
+        spatial: { name: '空间智能', icon: '🎨', color: '#A855F7' },
+        musical: { name: '音乐智能', icon: '🎵', color: '#EC4899' },
+        bodily: { name: '身体运动智能', icon: '🏃', color: '#F59E0B' },
+        interpersonal: { name: '人际智能', icon: '🤝', color: '#10B981' },
+        intrapersonal: { name: '内省智能', icon: '🧘', color: '#06B6D4' },
+        naturalistic: { name: '自然观察智能', icon: '🌿', color: '#84CC16' }
+    };
+
+    // 30道题目
+    const questions = [
+        { dimension: 'linguistic', question: "当你学会一件有趣的事，你会？", options: [{t:"把它写成文章或日记分享",s:4},{t:"在脑子里复盘逻辑步骤",s:1},{t:"在脑海里构建画面",s:2},{t:"跟朋友面对面聊一聊",s:3}] },
+        { dimension: 'linguistic', question: "你更容易记住以下哪种信息？", options: [{t:"文字描述、故事",s:4},{t:"数字、公式",s:2},{t:"图表、图片",s:1},{t:"别人的表情语气",s:3}] },
+        { dimension: 'linguistic', question: "你描述一件复杂的事情时，通常会？", options: [{t:"用生动的语言讲成故事",s:4},{t:"列出1、2、3要点",s:2},{t:"画图或比划示意",s:1},{t:"先问对方想知道什么",s:3}] },
+        { dimension: 'linguistic', question: "以下哪种学习方式你最享受？", options: [{t:"阅读教材、听讲座",s:4},{t:"做实验、算题目",s:1},{t:"看视频、图表演示",s:2},{t:"小组合作、角色扮演",s:3}] },
+        { dimension: 'logical', question: "面对一个新问题，你会先？", options: [{t:"找规律、列提纲",s:4},{t:"直接动手做",s:2},{t:"想象最终效果",s:1},{t:"问别人经验",s:3}] },
+        { dimension: 'logical', question: "你做决定时更依赖？", options: [{t:"数据和逻辑分析",s:4},{t:"直觉和第六感",s:1},{t:"视觉效果",s:2},{t:"别人的建议",s:3}] },
+        { dimension: 'logical', question: "你玩棋牌类游戏时？", options: [{t:"研究策略推演多步",s:4},{t:"凭手感直觉出牌",s:1},{t:"记住牌面和已出牌",s:2},{t:"享受和玩家互动",s:3}] },
+        { dimension: 'logical', question: "以下哪个说法更符合你？", options: [{t:"喜欢找规律总结方法",s:4},{t:"善于发现不一致",s:2},{t:"容易理解复杂关系",s:1},{t:"擅长理解他人动机",s:3}] },
+        { dimension: 'spatial', question: "到一个新地方，你通常？", options: [{t:"看地图导航找路线",s:2},{t:"凭直觉走不怕迷路",s:1},{t:"记标志性建筑位置",s:4},{t:"问当地人跟着走",s:3}] },
+        { dimension: 'spatial', question: "你更喜欢通过什么方式记忆？", options: [{t:"画思维导图示意图",s:4},{t:"朗读背诵念出来",s:1},{t:"反复抄写做笔记",s:2},{t:"编成场景或故事",s:3}] },
+        { dimension: 'spatial', question: "装修房间时，你更在意？", options: [{t:"风格视觉效果色彩",s:4},{t:"功能分区收纳整理",s:2},{t:"舒适度氛围感",s:1},{t:"客人来了怎么招待",s:3}] },
+        { dimension: 'spatial', question: "以下哪种体验最让你享受？", options: [{t:"画画设计做手工",s:4},{t:"解谜题玩数独",s:1},{t:"拼图搭乐高组装",s:2},{t:"策划活动安排流程",s:3}] },
+        { dimension: 'musical', question: "你听到一首喜欢的歌时？", options: [{t:"跟着哼唱记住歌词",s:4},{t:"注意旋律编曲细节",s:2},{t:"想象歌里的画面",s:1},{t:"想起听歌时的回忆",s:3}] },
+        { dimension: 'musical', question: "学习一首新歌时，你更擅长？", options: [{t:"记住歌词最快",s:2},{t:"把握旋律和节奏",s:4},{t:"模仿语气和情感",s:1},{t:"看几遍MV就能学会",s:3}] },
+        { dimension: 'musical', question: "你认为自己在以下哪个方面有天赋？", options: [{t:"唱歌演奏作曲",s:4},{t:"识别音准节奏感强",s:2},{t:"对声音敏感",s:1},{t:"感受音乐情绪",s:3}] },
+        { dimension: 'bodily', question: "当你思考问题时，身体会？", options: [{t:"坐不住走来走去",s:4},{t:"安静坐着专注思考",s:1},{t:"闭上眼睛沉思",s:2},{t:"想找人聊聊",s:3}] },
+        { dimension: 'bodily', question: "学习新技能，你更偏好？", options: [{t:"动手操作亲身实践",s:4},{t:"看视频教程观察模仿",s:2},{t:"看说明书图文教程",s:1},{t:"让人家教一带",s:3}] },
+        { dimension: 'bodily', question: "你的动手能力强吗？", options: [{t:"很强喜欢做手工组装",s:4},{t:"一般但擅长操作工具",s:2},{t:"不太擅长更爱动脑",s:1},{t:"喜欢指挥别人动手",s:3}] },
+        { dimension: 'bodily', question: "空闲时你更喜欢？", options: [{t:"运动跳舞户外活动",s:4},{t:"看书听音乐安静待着",s:1},{t:"画画写作创作",s:2},{t:"社交聚会聊天",s:3}] },
+        { dimension: 'interpersonal', question: "当你心情不好时，通常会？", options: [{t:"找朋友倾诉",s:4},{t:"一个人静一静",s:2},{t:"转移注意力做别的事",s:1},{t:"写日记自己消化",s:3}] },
+        { dimension: 'interpersonal', question: "在一个新团队里，你通常？", options: [{t:"很快认识所有人",s:4},{t:"先观察了解每个人",s:1},{t:"专注于把事情做好",s:2},{t:"跟一两个合得来的人熟悉",s:3}] },
+        { dimension: 'interpersonal', question: "你最能察觉到的信息是？", options: [{t:"别人的情绪变化言外之意",s:4},{t:"数字数据逻辑漏洞",s:1},{t:"环境氛围视觉细节",s:2},{t:"自己的内心感受",s:3}] },
+        { dimension: 'interpersonal', question: "以下哪种工作你最想做？", options: [{t:"管理协调组织团队",s:4},{t:"研究分析解决问题",s:1},{t:"设计创作艺术表达",s:2},{t:"咨询辅导帮助他人",s:3}] },
+        { dimension: 'intrapersonal', question: "你经常思考的问题？", options: [{t:"我是谁想成为什么样的人",s:4},{t:"这件事的原理是什么",s:1},{t:"怎么把这件事做得更好",s:2},{t:"别人怎么看我",s:3}] },
+        { dimension: 'intrapersonal', question: "做决定时，你最看重？", options: [{t:"是否符合我的价值观",s:4},{t:"是否正确是否合理",s:1},{t:"是否美观是否喜欢",s:2},{t:"别人是否会支持",s:3}] },
+        { dimension: 'intrapersonal', question: "你觉得自己最大的优势是？", options: [{t:"了解自己知道要什么",s:4},{t:"理性客观分析能力强",s:1},{t:"有创意点子多",s:2},{t:"善于沟通人缘好",s:3}] },
+        { dimension: 'intrapersonal', question: "独处时，你通常会？", options: [{t:"思考人生规划未来",s:4},{t:"学习新知识提升技能",s:1},{t:"创作表达动手做事",s:2},{t:"联系朋友社交",s:3}] },
+        { dimension: 'naturalistic', question: "你外出时最关注什么？", options: [{t:"自然风景植物动物",s:4},{t:"建筑风格设计装饰",s:2},{t:"人群社交氛围",s:1},{t:"当地文化历史故事",s:3}] },
+        { dimension: 'naturalistic', question: "你对以下哪个最敏感？", options: [{t:"天气变化季节更替",s:4},{t:"数字变化逻辑关系",s:1},{t:"颜色搭配形状美感",s:2},{t:"人的情绪氛围变化",s:3}] },
+        { dimension: 'naturalistic', question: "你最容易注意到？", options: [{t:"周围环境的变化细节",s:4},{t:"别人的逻辑错误矛盾",s:1},{t:"图片海报的设计问题",s:2},{t:"别人的表情语气变化",s:3}] }
+    ];
+
+    // 16种天赋类型
+    const talentTypes = {
+        creator: {type:"创造者",name:"创意大师",desc:"你拥有出色的语言智能和空间智能，擅长从无到有地创造新事物。你的大脑永不停止思考，总是能看到别人忽略的可能性。",traits:["点子多","爱思考","善于创造","审美强","想象力丰富"],career:"内容创作者、设计师、作家、策划、导演",growth:"多接触不同领域的知识，保持好奇心。建议建立创意思维库，随时记录灵感。学会把想法落地。"},
+        thinker: {type:"思想家",name:"理性智者",desc:"你拥有强大的逻辑数学智能和语言智能，擅长深度思考和理性分析。你喜欢探究事物的本质，享受智识上的挑战。",traits:["爱分析","理性客观","善思考","逻辑强","独立判断"],career:"研究员、咨询师、分析师、哲学家、学者",growth:"培养系统性思维，学会从多个角度分析问题。注意理论与实践结合，避免陷入纯粹的理论讨论。"},
+        performer: {type:"表演者",name:"舞台明星",desc:"你拥有出色的身体运动智能和音乐智能，善于通过肢体和声音表达自己。你在舞台上或在人群中总能发光。",traits:["表现力强","肢体协调","节奏感好","感染力强","大胆自信"],career:"演员、歌手、舞者、主播、主持人、培训师",growth:"继续在表演和表达方面精进。学会把情绪转化为表演的能量。注意提升专业技能。"},
+        connector: {type:"连接者",name:"人脉达人",desc:"你拥有人际智能和语言智能的天赋，擅长链接人与资源。你是社交场合的核心，总能让不同的人找到共同话题。",traits:["人缘好","会沟通","资源广","情商高","善于协调"],career:"公关、HR、品牌营销、商务拓展、创业者",growth:"建立高质量的人脉网络，而非追求数量。学会深度链接，培养几个真正的挚友。"},
+        analyst: {type:"分析师",name:"数据高手",desc:"你拥有逻辑数学智能和自然观察智能，擅长从复杂现象中找出规律，对数据和细节有敏锐的洞察力。",traits:["数据敏感","观察力强","善总结","重证据","理性冷静"],career:"数据分析师、科学家、审计师、投资分析",growth:"培养商业敏感度，让分析能力创造实际价值。学习可视化表达，把复杂发现讲清楚。"},
+        artist: {type:"艺术家",name:"美学年鉴",desc:"你拥有空间智能和音乐智能，对美有独特的感知和表达。你能看见别人看不见的美，并能用各种形式呈现。",traits:["审美高","创意足","感受力强","独特视角","追求美感"],career:"设计师、插画师、摄影师、策展人、音乐制作人",growth:"在经典中学习审美，培养深厚的艺术底蕴。找到自己的独特风格，不要盲目追随潮流。"},
+        speaker: {type:"演讲家",name:"意见领袖",desc:"你拥有语言智能和人际智能，擅长用语言影响他人。你的表达有感染力，能够清晰传达想法并引发共鸣。",traits:["表达力强","有感染力","说服力强","知识面广","自信大方"],career:"演讲家、自媒体人、记者、主持人、律师、教师",growth:"持续输入高质量内容，保持观点的深度和独特性。学会倾听，优秀的演讲家首先是好的倾听者。"},
+        strategist: {type:"战略家",name:"布局高手",desc:"你拥有逻辑数学智能和人际智能，既能理性分析全局，又懂得协调各方资源。你是天然的领导者，善于长远规划。",traits:["有格局","善规划","懂人性","决策力强","长远眼光"],career:"企业家、高管、战略顾问、投资人、创业者",growth:"培养战略思维，从更高视角看问题。学会授权，不要事必躬亲。在制定计划时多考虑执行层面的挑战。"},
+        craftsman: {type:"匠人",name:"手艺专家",desc:"你拥有身体运动智能和空间智能，擅长动手操作和空间构建。你享受把想法变成现实的过程，精益求精。",traits:["动手能力强","专注耐心","追求品质","心灵手巧","注重细节"],career:"工程师、厨师、手工艺人、维修技师、建筑师",growth:"在细分领域深耕，成为专家。培养解决问题的能力。学会分享经验，带动更多人提升技能。"},
+        observer: {type:"观察者",name:"细节大师",desc:"你拥有自然观察智能和空间智能，对环境和细节有敏锐的感知。你能注意到别人容易忽略的信息。",traits:["观察敏锐","注重细节","环境感知强","善于发现","细心谨慎"],career:"侦探、质检员、环境保护、园林设计、摄影",growth:"把观察力转化为洞察力，从表象深入本质。学会表达观察到的信息，让他人也能理解。"},
+        coordinator: {type:"协调者",name:"团队粘合剂",desc:"你拥有人际智能和身体运动智能，擅长组织和协调。你能让团队高效运转，是项目推进的关键人物。",traits:["组织力强","执行力强","善于协调","务实靠谱","结果导向"],career:"项目经理、活动策划、执行总监、运营管理",growth:"提升战略思维，从执行者成长为规划者。学会识别和培养人才，建立高效的团队。"},
+        expresser: {type:"表达者",name:"情感诗人",desc:"你拥有语言智能和音乐智能，对情感和表达有独特天赋。你能用语言触动人心，是天生的创作者。",traits:["情感丰富","善于表达","感染力强","同理心强","浪漫多情"],career:"作家、诗人、编剧、作词人、心理咨询师",growth:"用作品传递价值，而非只表达自己。学会接受批评，艺术创作需要不断打磨。"},
+        builder: {type:"建造师",name:"构建大师",desc:"你拥有空间智能和身体运动智能，擅长构建和实现。你能把抽象的想法变成具体的成果。",traits:["动手能力强","空间感好","务实落地","结构思维","系统思维"],career:"建筑师、产品经理、工程师、创业者、技术专家",growth:"培养审美，让构建不仅实用还要美观。学会设计思维，从用户角度思考。保持对新技术的敏感度。"},
+        mentor: {type:"导师",name:"成长教练",desc:"你拥有人际智能和内省智能，擅长理解他人并帮助成长。你是天然的人生导师，总能给人启发和指引。",traits:["善解人意","洞察力强","有耐心","乐于助人","人生经验丰富"],career:"教练、咨询师、导师、教师、HR、职业规划师",growth:"在帮助他人之前，先持续投资自己的成长。建立个人品牌，让影响力辐射更广。学会设置边界。"},
+        explorer: {type:"探险家",name:"未知征服者",desc:"你拥有自然观察智能和身体运动智能，热爱探索未知。你不甘于平淡的生活，总是寻找新的体验和挑战。",traits:["爱冒险","勇敢无畏","适应力强","好奇心旺","视野开阔"],career:"探险家、记者、旅行博主、摄影师、创业者",growth:"在冒险和稳健之间找到平衡，安全是探索的前提。学会记录和分享，把经历转化为价值。"},
+        integrator: {type:"整合者",name:"全栈天才",desc:"你拥有均衡发展的多元智能，是真正的全才。你能够整合不同领域的知识，创造出独特的价值。",traits:["全面发展","学习力强","融会贯通","适应力强","综合能力强"],career:"创业者、高管、跨界人才、顾问、投资人",growth:"找到自己的核心竞争力，在某几个领域做到极致。学会团队协作，整合不同人才的力量。"}
+    };
+
+    // 状态
+    let currentQuestion = 0;
+    let scores = {linguistic:0,logical:0,spatial:0,musical:0,bodily:0,interpersonal:0,intrapersonal:0,naturalistic:0};
+
+    // DOM元素
+    const startPage = document.getElementById('startPage');
+    const questionPage = document.getElementById('questionPage');
+    const loadingPage = document.getElementById('loadingPage');
+    const resultPage = document.getElementById('resultPage');
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
+    const dimensionBadge = document.getElementById('dimensionBadge');
+    const questionTitle = document.getElementById('questionTitle');
+    const optionsDiv = document.getElementById('options');
+
+    // 启动测试
+    document.getElementById('startBtn').addEventListener('click', function() {
+        startPage.classList.remove('active');
+        questionPage.classList.add('active');
+        showQuestion(0);
+    });
+
+    // 显示题目
+    function showQuestion(index) {
+        currentQuestion = index;
+        const q = questions[index];
+        const intel = INTELLIGENCE[q.dimension];
+        
+        progressFill.style.width = ((index + 1) / questions.length * 100) + '%';
+        progressText.textContent = (index + 1) + '/' + questions.length;
+        dimensionBadge.textContent = intel.icon + ' ' + intel.name;
+        questionTitle.textContent = q.question;
+        
+        optionsDiv.innerHTML = '';
+        q.options.forEach((opt, i) => {
+            const btn = document.createElement('button');
+            btn.className = 'option';
+            btn.innerHTML = '<span class="option-letter">' + ['A','B','C','D'][i] + '</span>' + opt.t;
+            btn.onclick = function() { selectOption(q.dimension, opt.s); };
+            optionsDiv.appendChild(btn);
+        });
+    }
+
+    // 选择选项
+    function selectOption(dimension, score) {
+        scores[dimension] += score;
+        if (currentQuestion < questions.length - 1) {
+            showQuestion(currentQuestion + 1);
+        } else {
+            // 显示加载页面
+            questionPage.classList.remove('active');
+            loadingPage.classList.add('active');
+            
+            // 计算结果后提交
+            setTimeout(async () => {
+                const talentKey = calculateTalentType(scores);
+                const talent = talentTypes[talentKey];
+                
+                // 提交数据到服务器
+                try {
+                    await fetch('/api/submit', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            scores: scores,
+                            talentType: talent.type,
+                            talentName: talent.name,
+                            testId: 'talent-v1'
+                        })
+                    });
+                } catch (e) {
+                    console.log('Submit error (non-critical):', e);
+                }
+                
+                // 显示结果
+                showResult(talent);
+            }, 1500);
+        }
+    }
+
+    // 计算天赋类型
+    function calculateTalentType(scores) {
+        const sorted = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+        const top3 = sorted.slice(0, 3).map(d => d[0]);
+        
+        if (top3.includes('linguistic') && top3.includes('spatial')) return 'creator';
+        if (top3.includes('logical') && top3.includes('linguistic')) return 'thinker';
+        if (top3.includes('bodily') && top3.includes('musical')) return 'performer';
+        if (top3.includes('interpersonal') && top3.includes('linguistic')) return 'connector';
+        if (top3.includes('logical') && top3.includes('naturalistic')) return 'analyst';
+        if (top3.includes('spatial') && top3.includes('musical')) return 'artist';
+        if (top3.includes('linguistic') && top3.includes('interpersonal')) return 'speaker';
+        if (top3.includes('logical') && top3.includes('interpersonal')) return 'strategist';
+        if (top3.includes('bodily') && top3.includes('spatial')) return 'craftsman';
+        if (top3.includes('naturalistic') && top3.includes('spatial')) return 'observer';
+        if (top3.includes('interpersonal') && top3.includes('bodily')) return 'coordinator';
+        if (top3.includes('linguistic') && top3.includes('musical')) return 'expresser';
+        if (top3.includes('spatial') && top3.includes('bodily')) return 'builder';
+        if (top3.includes('interpersonal') && top3.includes('intrapersonal')) return 'mentor';
+        if (top3.includes('naturalistic') && top3.includes('bodily')) return 'explorer';
+        return 'integrator';
+    }
+
+    // 显示结果
+    function showResult(talent) {
+        loadingPage.classList.remove('active');
+        resultPage.classList.add('active');
+        
+        document.getElementById('resultType').textContent = talent.type;
+        document.getElementById('resultName').textContent = talent.name;
+        document.getElementById('resultDesc').textContent = talent.desc;
+        document.getElementById('resultCareer').textContent = talent.career;
+        document.getElementById('resultGrowth').textContent = talent.growth;
+        document.getElementById('resultTags').innerHTML = talent.traits.map(t => '<span class="result-tag">'+t+'</span>').join('');
+        
+        // 智能雷达图
+        const total = Object.values(scores).reduce((a, b) => a + b, 0);
+        let chartHTML = '';
+        for (const [key, value] of Object.entries(scores)) {
+            const pct = Math.round((value / total) * 100);
+            const intel = INTELLIGENCE[key];
+            chartHTML += '<div class="chart-item"><span class="chart-label">'+intel.icon+' '+intel.name+'</span><div class="chart-bar-container"><div class="chart-bar" style="width:'+pct+'%;background:'+intel.color+'"></div></div></div>';
+        }
+        document.getElementById('intelligenceChart').innerHTML = chartHTML;
+    }
+
+    // 分享
+    document.getElementById('shareBtn').addEventListener('click', function() {
+        const type = document.getElementById('resultType').textContent;
+        const name = document.getElementById('resultName').textContent;
+        navigator.clipboard.writeText('我的天赋类型是"'+type+' - '+name+'"！30道题测出你的独特天赋，快来测试吧！').then(function() {
+            alert('分享文案已复制！');
+        });
+    });
+
+    // 重新测试
+    document.getElementById('retestBtn').addEventListener('click', function() {
+        scores = {linguistic:0,logical:0,spatial:0,musical:0,bodily:0,interpersonal:0,intrapersonal:0,naturalistic:0};
+        resultPage.classList.remove('active');
+        startPage.classList.add('active');
+    });
+    </script>
+</body>
+</html>
